@@ -1,0 +1,5 @@
+# Tệp nặng của clip, không đưa lên git
+clips/*/nguon/
+clips/*/tam/
+clips/*/kiem/
+clips/**/*.mp4
