@@ -9,3 +9,4 @@ clips/**/*.wav
 clips/*/yeu-cau.md
 clips/*/kich-ban.md
 clips/*/danh-gia-*.md
+__pycache__/
