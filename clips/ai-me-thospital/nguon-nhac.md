@@ -17,3 +17,19 @@
 | 21,5–22 | Lặng hoàn toàn |
 | 22–26 | Cao trào, đủ các lớp |
 | 26–30 | Nốt kết đúng 26,0, nhỏ dần hết ở giây 30 |
+
+## Bản 40 giây cho clip v5
+- **Tệp:** `nhac40.wav` (dùng để dựng), `nhac40.mp3` (nghe thử). Tạo bằng `nhac40.py`: cùng nhạc cụ, hòa âm, giai điệu, nhịp với `nhac.py`, xếp lại mốc. Không dùng mẫu âm bên ngoài, không có giấy phép bên thứ ba.
+- **Thông số:** 40,000 giây, 120 phách/phút, 48 kHz, stereo, 24 bit, −14,1 LUFS, đỉnh −1,5 dBTP.
+
+| Giây | Âm thanh |
+|---|---|
+| 0–3 | Trống từ khung đầu, gió lướt |
+| 3–6 | Chỉ còn bass; dồn trống 5,5–6 |
+| 6–20 | Nhịp chính, thêm lớp ở 8, 12, 16; "tách" ở 6, 8, 10, 12, 14, 16, 18; dồn trống 19,5–20 |
+| 20–23 | 7 nốt cao dần: 20; 20,5; 21; 21,5; 22; 22,25; 22,5 |
+| 23–25,6 | Nền trầm, trống thưa, nhấn ở 24,0 |
+| 25,6–26 | Lặng |
+| 26–29 | Rải lên, hợp âm sáng ở 26,5, nhịp trở lại |
+| 29–36 | Cao trào; từ 34 bớt trống |
+| 36–40 | Nốt kết đúng 36,0, nhỏ dần hết ở giây 40 |
