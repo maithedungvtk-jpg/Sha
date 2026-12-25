@@ -69,6 +69,15 @@ def goc(F,f,T):  # góc nhìn của máy trên bản vẽ
 def chu(k):
   if k not in _nho:_nho[k]=np.asarray(Image.open(f'tam/chu_{k}.png').convert('RGBA'),'f4')
   return _nho[k]
+def thu(F,lon,T,u):  # tờ bản vẽ toàn màn hình thu lên ô trên
+  rect=[p*(1-u)+q*u for p,q in zip((0,0,1080,1920),R4)];s=(1920/46.5)**(1-u)*SP**u;cx,cy=54.2+(CX-54.2)*u,9.7+(CY-9.7)*u;an=u*math.pi/2;ri=(-math.sin(an),-math.cos(an));up=(math.cos(an),-math.sin(an));mx,my=(rect[0]+rect[2])/2,(rect[1]+rect[3])/2
+  # điểm màn hình (x2 mẫu) -> tọa độ công trình
+  wx=(ri[0]/s/2,-up[0]/s/2,cx-ri[0]*mx/s+up[0]*my/s);wy=(ri[1]/s/2,-up[1]/s/2,cy-ri[1]*mx/s+up[1]*my/s)
+  P=Image.fromarray(np.clip(giay(lon,T),0,255).astype('u1'));nv=tuple(int(x) for x in GIAY)
+  P=P.transform((2160,3840),Image.AFFINE,[wx[0]*SX,wx[1]*SX,(wx[2]-X0)*SX,-wy[0]*SY,-wy[1]*SY,(Y1-wy[2])*SY],Image.BILINEAR,fillcolor=nv).resize((1080,1920),Image.BOX)
+  s0=1920/46.5;Q=Image.open('tam/k/0119.png').convert('RGB').transform((2160,3840),Image.AFFINE,[-wy[0]*s0,-wy[1]*s0,540-(wy[2]-9.7)*s0,-wx[0]*s0,-wx[1]*s0,960-(wx[2]-54.2)*s0],Image.BILINEAR,fillcolor=nv).resize((1080,1920),Image.BOX)
+  w=muot((T-4)/.3);F=dan_giay(F,np.asarray(Q,'f4')*(1-w)+np.asarray(P,'f4')*w,rect,20*u)
+  return F
 LON=None;NHO=None
 def khung(f):
   global LON,NHO
@@ -79,14 +88,7 @@ def khung(f):
   if u>=1:
     I=np.zeros((1920,1080,3),'f4');I[R4[1]:R4[3],R4[0]:R4[2]]=giay(NHO,T);F=dan_giay(F,I,R4,20);F=goc(F,f,T)
   else:
-    rect=[p*(1-u)+q*u for p,q in zip((0,0,1080,1920),R4)];s=(1920/46.5)**(1-u)*SP**u;cx,cy=54.2+(CX-54.2)*u,9.7+(CY-9.7)*u;an=u*math.pi/2;ri=(-math.sin(an),-math.cos(an));up=(math.cos(an),-math.sin(an));mx,my=(rect[0]+rect[2])/2,(rect[1]+rect[3])/2
-    # điểm màn hình (x2 mẫu) -> tọa độ công trình
-    wx=(ri[0]/s/2,-up[0]/s/2,cx-ri[0]*mx/s+up[0]*my/s);wy=(ri[1]/s/2,-up[1]/s/2,cy-ri[1]*mx/s+up[1]*my/s)
-    lon=[[np.asarray(z,'f4')/255 for z in q] for q in LON] if 'lon' not in _nho else _nho['lon'];_nho['lon']=lon
-    P=Image.fromarray(np.clip(giay(lon,T),0,255).astype('u1'));nv=tuple(int(x) for x in GIAY)
-    P=P.transform((2160,3840),Image.AFFINE,[wx[0]*SX,wx[1]*SX,(wx[2]-X0)*SX,-wy[0]*SY,-wy[1]*SY,(Y1-wy[2])*SY],Image.BILINEAR,fillcolor=nv).resize((1080,1920),Image.BOX)
-    s0=1920/46.5;Q=Image.open('tam/k/0119.png').convert('RGB').transform((2160,3840),Image.AFFINE,[-wy[0]*s0,-wy[1]*s0,540-(wy[2]-9.7)*s0,-wx[0]*s0,-wx[1]*s0,960-(wx[2]-54.2)*s0],Image.BILINEAR,fillcolor=nv).resize((1080,1920),Image.BOX)
-    w=muot((T-4)/.3);F=dan_giay(F,np.asarray(Q,'f4')*(1-w)+np.asarray(P,'f4')*w,rect,20*u)
+    lon=_nho.setdefault('lon',None) or [[np.asarray(z,'f4')/255 for z in q] for q in LON];_nho['lon']=lon;F=thu(F,lon,T,u)
   L=chu('s%02d'%(3+min(7,int((T-4)//2+1e-6))));F=to(F,L[...,:3],L[...,3]/255)
   return Image.fromarray(np.clip(F+.5,0,255).astype('u1'))
 if __name__=='__main__':
