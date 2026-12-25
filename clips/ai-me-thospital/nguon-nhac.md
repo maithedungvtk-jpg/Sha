@@ -33,3 +33,5 @@
 | 26–29 | Rải lên, hợp âm sáng ở 26,5, nhịp trở lại |
 | 29–36 | Cao trào; từ 34 bớt trống |
 | 36–40 | Nốt kết đúng 36,0, nhỏ dần hết ở giây 40 |
+
+**Bản `nhac40b.wav` cho clip v6:** `python3 nhac40.py b`. Giống hệt `nhac40.wav`, chỉ dời 4 tiếng "tách" của bảng khối lượng sang 29,30; 29,58; 29,86; 30,15.

@@ -2,11 +2,12 @@
 """Bản 40,000 s của nhac.py cho clip v5: cùng nhạc cụ, hòa âm, giai điệu, 120 phách/phút; chỉ xếp lại mốc.
 Tổng hợp hoàn toàn bằng numpy, không dùng mẫu âm. Chạy: python3 nhac40.py
 Cần numpy, ffmpeg. Ra nhac40.wav (48 kHz, stereo, 24 bit) và nhac40.mp3."""
-import re, subprocess, wave
+import re, subprocess, sys, wave
 from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+B = 'b' if 'b' in sys.argv[1:] else ''      # python3 nhac40.py b: mốc bảng khối lượng của v6, ra nhac40b.wav
 SR, DUR = 48000, 40
 N = SR * DUR
 BEAT = 0.5
@@ -179,7 +180,7 @@ for t0 in range(29, 36):
     for c, s in enumerate(pad(hop, 1, 3200)): nen[c, t0*SR:t0*SR+len(s)] += s*.8*k
     for i in range(8): dat(giai, gay(hop[i % 3] + 12 + 12*(i % 2), .2, 5000), t0 + i*.125, .24*k, .6*(-1)**i)
     for i, m in enumerate(gd): dat(giai, dan(m, .5), t0 + i*.5, .30*k)
-for i, t in enumerate((29.4, 29.85, 30.3, 30.75, *(31.93 + .14*i for i in range(6)))): dat(fx, TACH, t, .8, .3*(-1)**i)   # dòng bảng, lỗ chờ
+for i, t in enumerate((*((29.3, 29.58, 29.86, 30.15) if B else (29.4, 29.85, 30.3, 30.75)), *(31.93 + .14*i for i in range(6)))): dat(fx, TACH, t, .8, .3*(-1)**i)   # dòng bảng, lỗ chờ
 # Nốt kết đúng 36,0, ngân tới 40
 danh_kick(36, 1.1); dat(trong, C, 36, .5)
 t = tt(4)
@@ -234,7 +235,7 @@ def do(p):
                         '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[1]
     return tuple(float(re.search(r, e)[1]) for r in (r'I:\s+(\S+) LUFS', r'Peak:\s+(\S+) dBFS'))
 
-wav, mp3 = HERE/'nhac40.wav', HERE/'nhac40.mp3'
+wav, mp3 = HERE/f'nhac40{B}.wav', HERE/f'nhac40{B}.mp3'
 mix /= np.abs(mix).max(); db = 0.
 for _ in range(8):
     ra = han(np.tanh(mix * 10**(db/20) * .8) / .8, 10**(TRAN/20))
