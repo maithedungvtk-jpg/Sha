@@ -35,3 +35,8 @@
 | 36–40 | Nốt kết đúng 36,0, nhỏ dần hết ở giây 40 |
 
 **Bản `nhac40b.wav` cho clip v6:** `python3 nhac40.py b`. Giống hệt `nhac40.wav`, chỉ dời 4 tiếng "tách" của bảng khối lượng sang 29,30; 29,58; 29,86; 30,15.
+
+## Bản 45 giây cho clip v7
+- **Tệp:** `nhac45.wav` (dùng để dựng), `nhac45.mp3` (nghe thử). Tạo bằng `python3 nhac40.py c`: vẫn tự tổng hợp bằng numpy, cùng nhạc cụ, hòa âm, giai điệu, nhịp; không dùng mẫu âm bên ngoài, không có giấy phép bên thứ ba.
+- **Thông số:** 45,000 giây, 120 phách/phút, 48 kHz, stereo, 24 bit, −14,1 LUFS, đỉnh −1,5 dBTP.
+- **Khác `nhac40b.wav`:** chèn 10 phách ở 23–28 (nhịp đủ lớp, nhấn ở 23,0 và 25,5, dồn trống 27,5–28). Mọi mốc từ 23,0 trở đi của bản 40 giây dời đúng 5 giây: lặng 30,6–31; hợp âm sáng 31,5; cao trào 34–39; nốt kết 41,0; hết ở 45. Đây là phối lại từng nốt, không cắt dán tệp cũ.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bản 40,000 s của nhac.py cho clip v5: cùng nhạc cụ, hòa âm, giai điệu, 120 phách/phút; chỉ xếp lại mốc.
+"""Bản 40,000 s của nhac.py cho clip v5, v6 và 45,000 s cho v7: cùng nhạc cụ, hòa âm, giai điệu, 120 phách/phút; chỉ xếp lại mốc.
 Tổng hợp hoàn toàn bằng numpy, không dùng mẫu âm. Chạy: python3 nhac40.py
 Cần numpy, ffmpeg. Ra nhac40.wav (48 kHz, stereo, 24 bit) và nhac40.mp3."""
 import re, subprocess, sys, wave
@@ -7,14 +7,16 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-B = 'b' if 'b' in sys.argv[1:] else ''      # python3 nhac40.py b: mốc bảng khối lượng của v6, ra nhac40b.wav
-SR, DUR = 48000, 40
+B = sys.argv[1] if sys.argv[1:] else ''      # python3 nhac40.py b: mốc bảng khối lượng của v6, ra nhac40b.wav
+C7 = B == 'c'                        # python3 nhac40.py c: bản 45 giây của v7, chèn 5 giây ở 23–28, ra nhac45.wav
+Q = 5 if C7 else 0; LUI = 0         # LUI: độ dời của các mốc đang ghi
+SR, DUR = 48000, 40 + Q
 N = SR * DUR
 BEAT = 0.5
 LUFS, TRAN = -14.0, -1.5            # trần -1,5 để mp3 vẫn dưới -1 dBTP
 rng = np.random.default_rng(2026)
 
-LANG = (25.6, 26.0)                 # lặng trước khi nắn ống
+LANG = (25.6 + Q, 26.0 + Q)                 # lặng trước khi nắn ống
 NHAN = [6, 8, 10, 12, 14, 16, 18]        # tiếng "tách" khi nhãn AI hiện, cảnh 3-9
 HE = [20, 20.5, 21, 21.5, 22, 22.25, 22.5]  # 7 hệ bật lên, cảnh 10
 
@@ -43,7 +45,7 @@ def cua(f, d, hoa=24):
                for k in range(1, hoa + 1) if f * k < 16000) * .55
 
 def dat(bus, x, t, g=1., pan=0.):
-    i = int(round(t * SR)); x = x[:max(0, N - i)]
+    i = int(round((t + LUI) * SR)); x = x[:max(0, N - i)]
     a = (pan + 1) * np.pi / 4
     bus[0, i:i+len(x)] += x * g * np.cos(a) * 1.414
     bus[1, i:i+len(x)] += x * g * np.sin(a) * 1.414
@@ -111,7 +113,7 @@ trong, bas, nen, giai, fx = (np.zeros((2, N)) for _ in range(5))
 K, C, H, HO = kick(), clap(), hat(), hat(True)
 luc_kick = []
 def danh_kick(t, g=1.):
-    dat(trong, K, t, .95 * g); luc_kick.append(t)
+    dat(trong, K, t, .95 * g); luc_kick.append(t + LUI)
 def don(t0):
     """Dồn trống một phách: 8 nốt móc tam, mạnh dần."""
     for i in range(8):
@@ -156,10 +158,21 @@ for i, (t, m) in enumerate(zip(HE, (72, 74, 76, 77, 79, 81, 83))):
     dat(giai, chuong(m), t, .40 + .018*i); dat(giai, gay(m - 12, .45), t, .42)
     dat(giai, chuong(m + 12, .4), t, .12)
     if t % .5 == 0: danh_kick(t, .6); dat(bas, bass(31, .45), t, .5)
+# 23–28 (chỉ bản 45 giây): cảnh quay chi tiết, nhịp đủ lớp, nhấn ở hai lần cắt 23,0 và 25,5
+if C7:
+    nhip(23, 27.5, .95, True); don(27.5)
+    for t0, d, goc, hop in ((23, 1.5, 33, [57,60,64]), (24.5, 1, 29, [57,60,65]), (25.5, 1.5, 36, [55,60,64]), (27, 1, 31, [55,59,62])):
+        for i in range(int(d*4)): dat(bas, bass(goc + (12 if i % 4 == 3 else 0), .22), t0 + i*.25, .5)
+        for c, s in enumerate(pad(hop, d, 2200)): nen[c, int(t0*SR):int(t0*SR)+len(s)] += s*.65
+        for i in range(int(d*4)): dat(giai, gay(hop[i % 3] + 12*(i % 2) + 12), t0 + i*.25, .28, .5*(-1)**i)
+        for t, m in ((0, hop[2]+12), (.75, hop[1]+12)): dat(giai, dan(m, .5), t0 + t, .20)
+    for t0, ms in ((23, (72, 76, 81)), (25.5, (72, 76, 79))):
+        for m, p in zip(ms, (-.3, .3, 0)): dat(giai, chuong(m, 1.2), t0, .22, p)
+LUI = Q                             # từ đây mốc ghi theo bản 40 giây, dời đi Q
 # 23–25,6: soát va chạm, nền trầm, trống thưa; 24,0 nhấn khi vòng đỏ khép
 for t in (23, 24, 25): danh_kick(t, .8); dat(bas, bass(28, .95 if t < 25 else .5), t, .55)
 for i in range(10): dat(trong, H, 23 + .25*i, .22, .3*(-1)**i)
-for c, s in enumerate(pad([52, 55, 59], 2.6, 900)): nen[c, 23*SR:23*SR+len(s)] += s*.7
+for c, s in enumerate(pad([52, 55, 59], 2.6, 900)): nen[c, (23+Q)*SR:(23+Q)*SR+len(s)] += s*.7
 for m, p in ((76, -.3), (77, .3)): dat(giai, chuong(m, .9), 24, .26, p)      # hai nốt sát nhau: báo va chạm
 dat(trong, C, 24, .5); dat(trong, tom(120), 24, .5)
 # 26–26,5 ống nắn: rải lên; 26,5 nắn xong: hợp âm sáng, nhịp trở lại
@@ -168,7 +181,7 @@ nhip(26.5, 28.5, .95)
 for m, p in ((72, -.4), (76, .4), (79, -.2), (84, .2)): dat(giai, chuong(m, 1.6), 26.5, .26, p)
 for t0, d, goc, hop in ((26.5, .5, 36, [60,64,67]), (27, 1, 36, [60,64,67]), (28, 1, 31, [59,62,67])):
     for i in range(int(d*4)): dat(bas, bass(goc + (12 if i == 3 else 0), .22), t0 + i*.25, .5)
-    for c, s in enumerate(pad(hop, d, 2400)): nen[c, int(t0*SR):int(t0*SR)+len(s)] += s*.7
+    for c, s in enumerate(pad(hop, d, 2400)): nen[c, int((t0+Q)*SR):int((t0+Q)*SR)+len(s)] += s*.7
     for i in range(int(d*4)): dat(giai, gay(hop[i % 3] + 12*(i % 2) + 12), t0 + i*.25, .28, .5*(-1)**i)
 don(28.5)
 # 29–34: cao trào đủ lớp; 34–36 giữ nhịp, bớt trống, vào nốt kết
@@ -177,7 +190,7 @@ VONG = ((29, [57,60,65], (81, 84)), (31, [59,62,67], (83, 86)), (33, [60,64,69],
 for t0 in range(29, 36):
     goc, hop, gd = VONG[(t0 - 29) % 4] if t0 < 35 else VONG[3]; k = 1 if t0 < 34 else .75
     for i in range(4): dat(bas, bass(goc + (12 if i == 3 else 0), .23), t0 + i*.25, .55*k)
-    for c, s in enumerate(pad(hop, 1, 3200)): nen[c, t0*SR:t0*SR+len(s)] += s*.8*k
+    for c, s in enumerate(pad(hop, 1, 3200)): nen[c, (t0+Q)*SR:(t0+Q)*SR+len(s)] += s*.8*k
     for i in range(8): dat(giai, gay(hop[i % 3] + 12 + 12*(i % 2), .2, 5000), t0 + i*.125, .24*k, .6*(-1)**i)
     for i, m in enumerate(gd): dat(giai, dan(m, .5), t0 + i*.5, .30*k)
 for i, t in enumerate((*((29.3, 29.58, 29.86, 30.15) if B else (29.4, 29.85, 30.3, 30.75)), *(31.93 + .14*i for i in range(6)))): dat(fx, TACH, t, .8, .3*(-1)**i)   # dòng bảng, lỗ chờ
@@ -186,7 +199,7 @@ danh_kick(36, 1.1); dat(trong, C, 36, .5)
 t = tt(4)
 dat(bas, bao(np.tanh(1.2*(np.sin(2*np.pi*hz(36)*t) + .3*np.sin(4*np.pi*hz(36)*t)))*np.exp(-t/1.5), .003, .3), 36, .7)
 for c, s in enumerate(pad([60, 64, 67, 72], 4, 2600)):
-    nen[c, 36*SR:] += s * np.exp(-t/1.6) * .9
+    nen[c, (36+Q)*SR:] += s * np.exp(-t/1.6) * .9
 for m, p in ((72, -.4), (76, .4), (79, -.2), (84, .2)): dat(giai, chuong(m, 3.5), 36, .28, p)
 
 # Nén theo trống cái cho nền và bass
@@ -209,7 +222,7 @@ mix = trong*.9 + bas*.8 + nen + giai + fx*.8 + vang(giai*.30 + nen*.12 + trong*.
 # Lặng tuyệt đối 25,6-26,0 (tắt mềm 30 ms trước 25,6); nhỏ dần hết ở 40
 i0, i1 = (int(x*SR) for x in LANG); m = int(.03*SR)
 g = np.ones(N); g[i0-m:i0] = np.cos(np.linspace(0, np.pi/2, m)); g[i0:i1] = 0
-u = tt(4); g[36*SR:] = np.where(u < 1, 1, np.cos((u-1)/3*np.pi/2)**2); g[-1] = 0
+u = tt(4); g[(36+Q)*SR:] = np.where(u < 1, 1, np.cos((u-1)/3*np.pi/2)**2); g[-1] = 0
 mix *= g
 mix = np.array([loc(c, 32) for c in mix]); mix[:, i0:i1] = 0; mix[:, -1] = 0   # bỏ siêu trầm và lệch một chiều
 
@@ -235,7 +248,7 @@ def do(p):
                         '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[1]
     return tuple(float(re.search(r, e)[1]) for r in (r'I:\s+(\S+) LUFS', r'Peak:\s+(\S+) dBFS'))
 
-wav, mp3 = HERE/f'nhac40{B}.wav', HERE/f'nhac40{B}.mp3'
+ten = 'nhac45' if C7 else 'nhac40' + B; wav, mp3 = HERE/f'{ten}.wav', HERE/f'{ten}.mp3'
 mix /= np.abs(mix).max(); db = 0.
 for _ in range(8):
     ra = han(np.tanh(mix * 10**(db/20) * .8) / .8, 10**(TRAN/20))
