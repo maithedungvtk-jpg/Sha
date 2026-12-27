@@ -16,7 +16,9 @@ Thư mục `clips/<ten-clip>/` có `yeu-cau.md`, `kich-ban.md`, `nguon/`. Lời 
 4. Xuất:
    - Bản mẫu: `mau.mp4`, 5–10 giây, chọn cảnh tiêu biểu nhất về hình và chữ.
    - Bản đầy đủ: `ban-v1.mp4`, lần sửa sau là `ban-v2.mp4`, … Không ghi đè bản trước.
-5. Trước khi nộp, tự kiểm bằng `ffprobe` (độ dài, khổ, có tiếng) và mở vài khung hình ra xem chữ, dấu tiếng Việt, tràn khung.
+5. Trước khi nộp, tự kiểm bằng `ffprobe` (độ dài, khổ, có tiếng) và mở khung đầu, giữa, cuối của mỗi cảnh vừa làm ra xem: chữ, dấu tiếng Việt, tràn khung, vật lạ lọt vào hình.
+6. Khi sửa: chỉ dựng lại cảnh đổi, dùng lại khung cũ trong `tam/`. So với bản trước để chắc các cảnh khác không đổi.
+7. Xuất thêm `ban-vN-nhe.mp4` cùng nội dung, khoảng 30 MB trở xuống, để xem trên điện thoại.
 
 ## Thông số mặc định (khi yêu cầu không ghi khác)
 - 1920×1080 hoặc 1080×1920, 30 hình/giây cố định, H.264, `yuv420p`, AAC, `+faststart`.
@@ -26,4 +28,4 @@ Thư mục `clips/<ten-clip>/` có `yeu-cau.md`, `kich-ban.md`, `nguon/`. Lời 
 - Tệp trong `nguon/` chỉ đọc.
 
 ## Trả về
-Đường dẫn clip, độ dài, dung lượng, nguồn nhạc, những chỗ làm khác kịch bản kèm lý do, và những gì chưa làm được. Không tự kết luận clip đạt: đó là việc của `kiem-duyet`.
+Đường dẫn clip, md5, độ dài, dung lượng, nguồn nhạc, những chỗ làm khác kịch bản kèm lý do, và những gì chưa làm được. Không tự kết luận clip đạt: đó là việc của `kiem-duyet`.
