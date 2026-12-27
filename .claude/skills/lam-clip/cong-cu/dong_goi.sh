@@ -9,4 +9,4 @@ cp -r "$goc/skills/lam-clip" "$g/skills/"; rm -rf "$g/skills/lam-clip/cong-cu/"{
 cat > "$g/.claude-plugin/plugin.json" <<'J'
 {"name": "lam-clip-3-ai", "version": "1.0.0", "description": "Dựng clip bằng cách phân công 3 AI: biên kịch, dựng clip, kiểm duyệt."}
 J
-(cd "$g" && zip -qr ../lam-clip-3-ai.zip .); echo "$ra/lam-clip-3-ai.zip"
+(cd "$g" && zip -qr ../lam-clip-3-ai.plugin .); echo "$ra/lam-clip-3-ai.plugin"
